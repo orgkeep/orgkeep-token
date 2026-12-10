@@ -36,9 +36,11 @@ jobs:
       - name: Build and test on Java 25
         run: mvn -B verify
 
-      # Only the tests again, on the classes compiled above (Java 17 bytecode), with the java of each version
+      # The tests again with the java of each version, in one reactor invocation: a fresh "mvn surefire:test" cannot
+      # resolve the jar of the sibling modules, while the "test" phase resolves them from the reactor. The classes
+      # compiled above are not rebuilt (Java 17 bytecode, whatever JDK runs the tests).
       - name: Test on Java 21
-        run: mvn -B surefire:test -Djvm="$JAVA_HOME_21_X64/bin/java"
+        run: mvn -B test -Djvm="$JAVA_HOME_21_X64/bin/java"
 
       - name: Test on Java 17
-        run: mvn -B surefire:test -Djvm="$JAVA_HOME_17_X64/bin/java"
+        run: mvn -B test -Djvm="$JAVA_HOME_17_X64/bin/java"
