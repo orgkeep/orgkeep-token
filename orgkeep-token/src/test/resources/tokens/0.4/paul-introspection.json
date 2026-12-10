@@ -1,0 +1,102 @@
+{
+  "exp": 1796945037,
+  "iat": 1796944737,
+  "jti": "onltro:c97af05e-4e2b-bdc8-0c0e-bdf7c6bd6b4c",
+  "iss": "http://localhost:8280/realms/demo",
+  "aud": [
+    "org-acme",
+    "prod",
+    "account",
+    "products"
+  ],
+  "sub": "2b4a6394-e03a-4799-8b34-53f549ebeb22",
+  "typ": "Bearer",
+  "azp": "demo",
+  "sid": "1fR_Bgfgc7GXqzdWk-GmfR_H",
+  "acr": "1",
+  "realm_access": {
+    "roles": [
+      "offline_access",
+      "uma_authorization",
+      "default-roles-demo"
+    ]
+  },
+  "resource_access": {
+    "org-acme": {
+      "roles": [
+        "org-user"
+      ]
+    },
+    "prod": {
+      "roles": [
+        "billing:search",
+        "billing:stats",
+        "shop:write",
+        "shop:search"
+      ]
+    },
+    "account": {
+      "roles": [
+        "manage-account",
+        "manage-account-links",
+        "view-profile"
+      ]
+    },
+    "products": {
+      "roles": [
+        "billing"
+      ]
+    }
+  },
+  "scope": "openid prod profile organization email products",
+  "products.billing": {
+    "quotas": [
+      {
+        "pool": "/",
+        "quota": 1000,
+        "cycle": "monthly"
+      }
+    ]
+  },
+  "email_verified": true,
+  "account_id": "ACC-1",
+  "org": {
+    "customer_id": "C-42"
+  },
+  "organization": [
+    "acme"
+  ],
+  "name": "Paul Lefebvre",
+  "prod.billing.search": {
+    "quotas": [
+      {
+        "pool": "/sales",
+        "quota": 50,
+        "cycle": "daily"
+      },
+      {
+        "pool": "/",
+        "quota": 200,
+        "cycle": "daily"
+      }
+    ]
+  },
+  "preferred_username": "paul",
+  "given_name": "Paul",
+  "family_name": "Lefebvre",
+  "email": "paul@acme.test",
+  "prod.shop.search": {
+    "quotas": [
+      {
+        "pool": "/",
+        "quota": 100,
+        "limit": "soft",
+        "cycle": "daily"
+      }
+    ]
+  },
+  "client_id": "demo",
+  "username": "paul",
+  "token_type": "Bearer",
+  "active": true
+}

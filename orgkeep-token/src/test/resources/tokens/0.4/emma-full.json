@@ -1,0 +1,92 @@
+{
+  "exp": 1796945043,
+  "iat": 1796944743,
+  "jti": "onrtro:66e40447-3278-b2c7-ed04-655688b8c221",
+  "iss": "http://localhost:8280/realms/demo",
+  "aud": [
+    "org-acme",
+    "prod",
+    "account",
+    "products"
+  ],
+  "sub": "031420d4-4a6b-46b2-bdcc-e536dd92fa21",
+  "typ": "Bearer",
+  "azp": "demo",
+  "sid": "SYcpOcJdadMzYzChCey3tC57",
+  "acr": "1",
+  "realm_access": {
+    "roles": [
+      "offline_access",
+      "uma_authorization",
+      "default-roles-demo"
+    ]
+  },
+  "resource_access": {
+    "org-acme": {
+      "roles": [
+        "org-user"
+      ]
+    },
+    "prod": {
+      "roles": [
+        "billing:search",
+        "billing:stats",
+        "billing:dig",
+        "billing:write",
+        "billing:read"
+      ]
+    },
+    "account": {
+      "roles": [
+        "manage-account",
+        "manage-account-links",
+        "view-profile"
+      ]
+    },
+    "products": {
+      "roles": [
+        "billing"
+      ]
+    }
+  },
+  "scope": "openid prod profile organization email products",
+  "prod.billing.dig": {
+    "quotas": [
+      {
+        "pool": "/",
+        "quota": 100,
+        "cycle": "daily"
+      }
+    ]
+  },
+  "products.billing": {
+    "quotas": [
+      {
+        "pool": "/",
+        "quota": 1000,
+        "cycle": "monthly"
+      }
+    ]
+  },
+  "email_verified": true,
+  "org": {
+    "customer_id": "C-42"
+  },
+  "organization": [
+    "acme"
+  ],
+  "name": "Emma Roux",
+  "prod.billing.search": {
+    "quotas": [
+      {
+        "pool": "/",
+        "quota": 200,
+        "cycle": "daily"
+      }
+    ]
+  },
+  "preferred_username": "emma",
+  "given_name": "Emma",
+  "family_name": "Roux",
+  "email": "emma@acme.test"
+}
