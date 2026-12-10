@@ -1,0 +1,8 @@
+target/
+.idea/
+*.iml
+.release.properties
+pom.xml.releaseBackup
+pom.xml.tag
+pom.xml.next
+release.properties
