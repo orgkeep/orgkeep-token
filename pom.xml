@@ -16,6 +16,7 @@ released together, with one tag.
     <modules>
         <module>orgkeep-token</module>
         <module>orgkeep-token-spring</module>
+        <module>orgkeep-token-quarkus</module>
     </modules>
 
     <licenses>
