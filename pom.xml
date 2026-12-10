@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+The parent of the modules of orgkeep-token, and the aggregator that builds them together. One version for all: they are
+released together, with one tag.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>org.orgkeep</groupId>
+    <artifactId>orgkeep-token-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>Orgkeep token library (parent)</name>
+    <description>Java library to read the token of an Orgkeep realm and count calls against its quota pools</description>
+    <url>https://github.com/orgkeep/orgkeep-token</url>
+
+    <modules>
+        <module>orgkeep-token</module>
+    </modules>
+
+    <licenses>
+        <license>
+            <name>Apache-2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <name>Vincent Morsiani</name>
+            <url>https://github.com/orgkeep</url>
+        </developer>
+    </developers>
+
+    <!-- where the maven-release-plugin commits, tags and pushes. The modules inherit it as it is: without the
+         attributes, Maven would append their artifactId to each URL. -->
+    <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false" child.scm.url.inherit.append.path="false">
+        <connection>scm:git:https://github.com/orgkeep/orgkeep-token.git</connection>
+        <developerConnection>scm:git:git@github.com:orgkeep/orgkeep-token.git</developerConnection>
+        <url>https://github.com/orgkeep/orgkeep-token</url>
+        <tag>HEAD</tag>
+    </scm>
+
+    <issueManagement>
+        <system>GitHub</system>
+        <url>https://github.com/orgkeep/orgkeep/issues</url>
+    </issueManagement>
+
+    <properties>
+        <!-- Java 17 bytecode, built with a newer JDK: the APIs that use the library are not all on Java 25.
+             <release> (not source/target) also restricts the API to what Java 17 has. -->
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!-- reproducible builds: updated by the maven-release-plugin at each release -->
+        <project.build.outputTimestamp>2026-12-10T00:00:00Z</project.build.outputTimestamp>
+
+        <junit.version>5.14.4</junit.version>
+        <assertj.version>3.27.7</assertj.version>
+
+        <compiler-plugin.version>3.15.0</compiler-plugin.version>
+        <surefire-plugin.version>3.5.4</surefire-plugin.version>
+        <jar-plugin.version>3.5.1</jar-plugin.version>
+        <resources-plugin.version>3.5.0</resources-plugin.version>
+        <install-plugin.version>3.1.4</install-plugin.version>
+        <release-plugin.version>3.1.1</release-plugin.version>
+    </properties>
+
+    <!-- Test libraries only: the published modules bring no dependency of their own to the integrator's classpath
+         (the framework modules have their framework in provided scope). -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.assertj</groupId>
+                <artifactId>assertj-bom</artifactId>
+                <version>${assertj.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${compiler-plugin.version}</version>
+                    <configuration>
+                        <release>${maven.compiler.release}</release>
+                        <parameters>true</parameters>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${surefire-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>${jar-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>${resources-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <artifactId>maven-install-plugin</artifactId>
+                    <version>${install-plugin.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
+        <plugins>
+            <!-- mvn release:prepare, from this directory: one version for every module, tag v<version>, next SNAPSHOT,
+                 then push. No release:perform: the Release workflow on GitHub deploys from the tag. -->
+            <plugin>
+                <artifactId>maven-release-plugin</artifactId>
+                <version>${release-plugin.version}</version>
+                <configuration>
+                    <autoVersionSubmodules>true</autoVersionSubmodules>
+                    <tagNameFormat>v@{project.version}</tagNameFormat>
+                    <signTag>true</signTag>
+                    <pushChanges>true</pushChanges>
+                    <scmReleaseCommitComment>Release @{releaseLabel}</scmReleaseCommitComment>
+                    <scmDevelopmentCommitComment>Next development version</scmDevelopmentCommitComment>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
