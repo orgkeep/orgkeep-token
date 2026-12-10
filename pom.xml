@@ -66,6 +66,10 @@ released together, with one tag.
         <resources-plugin.version>3.5.0</resources-plugin.version>
         <install-plugin.version>3.1.4</install-plugin.version>
         <release-plugin.version>3.1.1</release-plugin.version>
+        <source-plugin.version>3.4.0</source-plugin.version>
+        <javadoc-plugin.version>3.12.0</javadoc-plugin.version>
+        <gpg-plugin.version>3.2.8</gpg-plugin.version>
+        <central-publishing-plugin.version>0.9.0</central-publishing-plugin.version>
     </properties>
 
     <!-- Test libraries only: the published modules bring no dependency of their own to the integrator's classpath
@@ -136,4 +140,82 @@ released together, with one tag.
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- What Maven Central requires: sources and javadoc jars, a GPG signature, and the upload to the Central
+             Portal. Used by the Release workflow only (mvn -B -Prelease deploy). To check the build without signing
+             or uploading: mvn -B -Prelease -Dgpg.skip verify (the deploy goal, which uploads, is not reached). -->
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <version>${source-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <version>${javadoc-plugin.version}</version>
+                        <configuration>
+                            <release>${maven.compiler.release}</release>
+                            <!-- Broken HTML, bad references and the like fail the build; a missing @param or
+                                 @return does not (the records and the one-line methods are documented in prose). -->
+                            <doclint>all,-missing</doclint>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- The passphrase comes from the environment (MAVEN_GPG_PASSPHRASE), never from a file -->
+                    <plugin>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>${gpg-plugin.version}</version>
+                        <configuration>
+                            <bestPractices>true</bestPractices>
+                            <gpgArguments>
+                                <arg>--pinentry-mode</arg>
+                                <arg>loopback</arg>
+                            </gpgArguments>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- Replaces the deploy goal: one bundle with the whole reactor, uploaded to the Central Portal.
+                         autoPublish is false for the first release: the deployment waits, validated, in the portal
+                         until it is published by hand there. -->
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>${central-publishing-plugin.version}</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>false</autoPublish>
+                            <waitUntil>validated</waitUntil>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
