@@ -1,0 +1,16 @@
+{
+  "exp": 1796945037,
+  "iat": 1796944737,
+  "jti": "onltro:c97af05e-4e2b-bdc8-0c0e-bdf7c6bd6b4c",
+  "iss": "http://localhost:8280/realms/demo",
+  "sub": "2b4a6394-e03a-4799-8b34-53f549ebeb22",
+  "typ": "Bearer",
+  "azp": "demo",
+  "sid": "1fR_Bgfgc7GXqzdWk-GmfR_H",
+  "scope": "openid prod profile organization email products",
+  "account_id": "ACC-1",
+  "organization": [
+    "acme"
+  ],
+  "lightweight": true
+}
