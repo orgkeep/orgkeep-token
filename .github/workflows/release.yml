@@ -1,0 +1,76 @@
+# Publishes the library on Maven Central when a version tag is pushed (v0.1.0), then creates the GitHub Release.
+# The tag must match the version of the parent pom (v0.1.0 for 0.1.0): see "Releasing" in the README.
+# Run it by hand (Actions > Release > Run workflow) to publish an existing tag again, with the workflow of main:
+# after fixing this file, without moving the tag.
+#
+# Needs the repository secrets CENTRAL_USERNAME and CENTRAL_PASSWORD (a user token of the Central Portal, namespace
+# org.orgkeep verified) and GPG_PRIVATE_KEY (armored) and GPG_PASSPHRASE (the dedicated release key).
+# The deployment is not published by itself (autoPublish is false in the pom): it waits, validated, in the Central
+# Portal until it is published there by hand.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing version tag to publish again, like v1.2.3'
+        required: true
+
+permissions:
+  contents: write   # the GitHub Release
+
+env:
+  # The pushed tag, or the one given by hand
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+
+      # server-id: the settings.xml it generates has a server "central" with the credentials of the Central Portal
+      # (the publishingServerId of the pom). The GPG key is imported into the runner's keyring; the passphrase reaches
+      # maven-gpg-plugin through MAVEN_GPG_PASSPHRASE.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+
+      - name: Check that the tag matches the version of the pom
+        run: |
+          version=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match the version of the pom ($version)"
+            exit 1
+          fi
+
+      # Tests, sources, javadoc, signatures, then the upload of one bundle to the Central Portal
+      - name: Build, sign and upload to Maven Central
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: mvn -B -Prelease deploy
+
+      # The notes GitHub generates from the pull requests since the previous tag.
+      # Run again by hand, the release may already exist: it is then left as it is.
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "The release $TAG already exists"
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          fi
