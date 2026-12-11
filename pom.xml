@@ -7,7 +7,7 @@ released together, with one tag.
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.orgkeep</groupId>
     <artifactId>orgkeep-token-parent</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Orgkeep token library (parent)</name>
     <description>Java library to read the token of an Orgkeep realm and count calls against its quota pools</description>
@@ -40,7 +40,7 @@ released together, with one tag.
         <connection>scm:git:https://github.com/orgkeep/orgkeep-token.git</connection>
         <developerConnection>scm:git:git@github.com:orgkeep/orgkeep-token.git</developerConnection>
         <url>https://github.com/orgkeep/orgkeep-token</url>
-        <tag>v0.1.0</tag>
+        <tag>HEAD</tag>
     </scm>
 
     <issueManagement>
@@ -55,7 +55,7 @@ released together, with one tag.
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <!-- reproducible builds: updated by the maven-release-plugin at each release -->
-        <project.build.outputTimestamp>2026-12-11T12:46:20Z</project.build.outputTimestamp>
+        <project.build.outputTimestamp>2026-12-11T12:47:07Z</project.build.outputTimestamp>
 
         <!-- SonarQube Cloud: one project for the whole library (one published artifact set, one version). Analysed from
              this reactor by mvn sonar:sonar after the build (see build.yml); the scanner handles the modules. -->
