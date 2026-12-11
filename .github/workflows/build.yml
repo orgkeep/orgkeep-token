@@ -66,3 +66,11 @@ jobs:
         env:
           SONAR_TOKEN: ${{ steps.auth.outputs.sonar-token }}
         run: mvn -B -DskipTests -Djacoco.skip=true package sonar:sonar
+
+      # The Quarkus module against Quarkus 4, which needs Java 21 (the baseline stays Quarkus 3 on Java 17). Dependabot
+      # does not bump QUARKUS_4_VERSION: update it by hand. Last, and with "clean": it recompiles against Quarkus 4 (the Quarkus 3 classes and
+      # build output would clash), which would also wipe the coverage reports the SonarQube Cloud scan needs.
+      - name: Test the Quarkus module on Quarkus 4
+        env:
+          QUARKUS_4_VERSION: 4.0.1
+        run: mvn -B clean test -pl orgkeep-token-quarkus -am -Djacoco.skip=true -Djvm="$JAVA_HOME_21_X64/bin/java" -Dquarkus.platform.version="$QUARKUS_4_VERSION"
