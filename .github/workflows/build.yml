@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write # the OIDC token for SonarQube Cloud
 
 # A new push to a pull request cancels the build still running for the previous one
 concurrency:
@@ -47,10 +48,19 @@ jobs:
       - name: Test on Java 17
         run: mvn -B test -Djacoco.skip=true -Djvm="$JAVA_HOME_17_X64/bin/java"
 
-      # The coverage comes from the Java 25 run above (jacoco.skip on the reruns). Skipped when there is no token:
-      # Dependabot and fork pull requests do not get the secret, and the required "build" check must not fail for it.
+      # The coverage comes from the Java 25 run above (jacoco.skip on the reruns). SonarQube Cloud trusts the GitHub
+      # OIDC token of the job (no stored secret); the short-lived token is fetched right before the scan and given to
+      # that step only. Fork and Dependabot pull requests get no OIDC token, so both steps are skipped there: the
+      # required "build" check must not fail for it.
+      - name: Get a SonarQube Cloud token
+        id: auth
+        if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+        with:
+          export-env: false
+
       - name: Analyze with SonarQube Cloud
-        if: env.SONAR_TOKEN != ''
+        if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
         env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_TOKEN: ${{ steps.auth.outputs.sonar-token }}
         run: mvn -B sonar:sonar
