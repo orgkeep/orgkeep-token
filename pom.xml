@@ -62,6 +62,9 @@ released together, with one tag.
         <sonar.organization>orgkeep</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <sonar.projectKey>orgkeep-token</sonar.projectKey>
+        <sonar.projectName>Orgkeep token library</sonar.projectName>
+        <!-- the bytecode level, not the level of the JDK running the scan (25): else the analyzer reports preview features -->
+        <sonar.java.source>${maven.compiler.release}</sonar.java.source>
         <!-- the JaCoCo XML report of each module, written at verify; a path that does not exist (the parent) is ignored -->
         <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
         <!-- prepare-agent prepends the agent to this; empty when jacoco is skipped (-Djacoco.skip=true) -->
