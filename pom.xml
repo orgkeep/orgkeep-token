@@ -79,7 +79,7 @@ released together, with one tag.
         <source-plugin.version>3.4.0</source-plugin.version>
         <javadoc-plugin.version>3.12.0</javadoc-plugin.version>
         <gpg-plugin.version>3.2.8</gpg-plugin.version>
-        <central-publishing-plugin.version>0.9.0</central-publishing-plugin.version>
+        <central-publishing-plugin.version>0.12.0</central-publishing-plugin.version>
         <jacoco-plugin.version>0.8.15</jacoco-plugin.version>
         <sonar-plugin.version>5.9.0.7382</sonar-plugin.version>
     </properties>
