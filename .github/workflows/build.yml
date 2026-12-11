@@ -50,7 +50,9 @@ jobs:
 
       # The coverage comes from the Java 25 run above (jacoco.skip on the reruns). SonarQube Cloud trusts the GitHub
       # OIDC token of the job (no stored secret); the short-lived token is fetched right before the scan and given to
-      # that step only. Fork and Dependabot pull requests get no OIDC token, so both steps are skipped there: the
+      # that step only. The scan is a fresh Maven invocation: "package" in front lets the reactor resolve the sibling jars
+      # (the Spring and Quarkus modules need the core on their classpath) without rerunning the tests or the JaCoCo agent;
+      # the reports of the first run stay. Fork and Dependabot pull requests get no OIDC token, so both steps are skipped there: the
       # required "build" check must not fail for it.
       - name: Get a SonarQube Cloud token
         id: auth
@@ -63,4 +65,4 @@ jobs:
         if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
         env:
           SONAR_TOKEN: ${{ steps.auth.outputs.sonar-token }}
-        run: mvn -B sonar:sonar
+        run: mvn -B -DskipTests -Djacoco.skip=true package sonar:sonar
