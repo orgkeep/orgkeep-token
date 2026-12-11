@@ -78,7 +78,7 @@ released together, with one tag.
         <jar-plugin.version>3.5.1</jar-plugin.version>
         <resources-plugin.version>3.5.0</resources-plugin.version>
         <install-plugin.version>3.2.0</install-plugin.version>
-        <release-plugin.version>3.1.1</release-plugin.version>
+        <release-plugin.version>3.3.1</release-plugin.version>
         <source-plugin.version>3.4.0</source-plugin.version>
         <javadoc-plugin.version>3.12.0</javadoc-plugin.version>
         <gpg-plugin.version>3.2.8</gpg-plugin.version>
