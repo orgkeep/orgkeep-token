@@ -57,6 +57,16 @@ released together, with one tag.
         <!-- reproducible builds: updated by the maven-release-plugin at each release -->
         <project.build.outputTimestamp>2026-12-10T00:00:00Z</project.build.outputTimestamp>
 
+        <!-- SonarQube Cloud: one project for the whole library (one published artifact set, one version). Analysed from
+             this reactor by mvn sonar:sonar after the build (see build.yml); the scanner handles the modules. -->
+        <sonar.organization>orgkeep</sonar.organization>
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.projectKey>orgkeep-token</sonar.projectKey>
+        <!-- the JaCoCo XML report of each module, written at verify; a path that does not exist (the parent) is ignored -->
+        <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+        <!-- prepare-agent prepends the agent to this; empty when jacoco is skipped (-Djacoco.skip=true) -->
+        <argLine></argLine>
+
         <junit.version>5.14.4</junit.version>
         <assertj.version>3.27.7</assertj.version>
 
@@ -70,6 +80,8 @@ released together, with one tag.
         <javadoc-plugin.version>3.12.0</javadoc-plugin.version>
         <gpg-plugin.version>3.2.8</gpg-plugin.version>
         <central-publishing-plugin.version>0.9.0</central-publishing-plugin.version>
+        <jacoco-plugin.version>0.8.15</jacoco-plugin.version>
+        <sonar-plugin.version>5.9.0.7382</sonar-plugin.version>
     </properties>
 
     <!-- Test libraries only: the published modules bring no dependency of their own to the integrator's classpath
@@ -107,6 +119,10 @@ released together, with one tag.
                 <plugin>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${surefire-plugin.version}</version>
+                    <configuration>
+                        <!-- late evaluation: the JaCoCo agent set by prepare-agent -->
+                        <argLine>@{argLine}</argLine>
+                    </configuration>
                 </plugin>
                 <plugin>
                     <artifactId>maven-jar-plugin</artifactId>
@@ -120,10 +136,39 @@ released together, with one tag.
                     <artifactId>maven-install-plugin</artifactId>
                     <version>${install-plugin.version}</version>
                 </plugin>
+                <!-- Never bound to a phase: run by hand or by the Build workflow (mvn sonar:sonar) -->
+                <plugin>
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>${sonar-plugin.version}</version>
+                </plugin>
             </plugins>
         </pluginManagement>
 
         <plugins>
+            <!-- Coverage for Sonar: the agent runs on the surefire JVM (plain tests and @QuarkusTest alike, the library
+                 is a plain jar), the XML report is written at verify. The agent instruments in memory: the classes
+                 of the published jars are not modified. -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- mvn release:prepare, from this directory: one version for every module, tag v<version>, next SNAPSHOT,
                  then push. No release:perform: the Release workflow on GitHub deploys from the tag. -->
             <plugin>

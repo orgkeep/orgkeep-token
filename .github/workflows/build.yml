@@ -22,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the full history, for the "new code" of SonarQube Cloud
 
       # The three JDKs; the last one is the default (JAVA_HOME), and each is in JAVA_HOME_<version>_X64
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -40,7 +42,15 @@ jobs:
       # resolve the jar of the sibling modules, while the "test" phase resolves them from the reactor. The classes
       # compiled above are not rebuilt (Java 17 bytecode, whatever JDK runs the tests).
       - name: Test on Java 21
-        run: mvn -B test -Djvm="$JAVA_HOME_21_X64/bin/java"
+        run: mvn -B test -Djacoco.skip=true -Djvm="$JAVA_HOME_21_X64/bin/java"
 
       - name: Test on Java 17
-        run: mvn -B test -Djvm="$JAVA_HOME_17_X64/bin/java"
+        run: mvn -B test -Djacoco.skip=true -Djvm="$JAVA_HOME_17_X64/bin/java"
+
+      # The coverage comes from the Java 25 run above (jacoco.skip on the reruns). Skipped when there is no token:
+      # Dependabot and fork pull requests do not get the secret, and the required "build" check must not fail for it.
+      - name: Analyze with SonarQube Cloud
+        if: env.SONAR_TOKEN != ''
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: mvn -B sonar:sonar

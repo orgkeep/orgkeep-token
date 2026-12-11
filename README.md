@@ -1,5 +1,10 @@
 # Orgkeep token library
 
+[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=orgkeep-token&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=orgkeep-token)
+[![Security rating](https://sonarcloud.io/api/project_badges/measure?project=orgkeep-token&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=orgkeep-token)
+[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=orgkeep-token&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=orgkeep-token)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=orgkeep-token&metric=coverage)](https://sonarcloud.io/summary/new_code?id=orgkeep-token)
+
 A small Java library for the APIs that sit behind an [Orgkeep](https://github.com/orgkeep/orgkeep) realm. It reads the
 claims of an Orgkeep token (the features, the quota pools, the parameters, the organisation) and counts a call against
 its pools with the documented "all" strategy.
