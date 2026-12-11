@@ -12,7 +12,7 @@
     <description>Spring Boot 4 integration of orgkeep-token: authorities, validators, lightweight tokens, quota counting</description>
 
     <properties>
-        <spring-boot.version>4.1.1</spring-boot.version>
+        <spring-boot.version>4.2.0</spring-boot.version>
         <!-- the JUnit of Spring Boot 4 (the parent imports the JUnit 5 BOM for the modules without Spring) -->
         <junit.version>6.0.3</junit.version>
     </properties>
