@@ -13,7 +13,7 @@ its pools with the documented "all" strategy.
   counts calls over a pluggable counter store.
 - **`orgkeep-token-spring`**: Spring Boot 4 (servlet stack) auto-configuration: the catalog roles as authorities,
   lightweight tokens through introspection, `@RequiresFeature`, quota counting.
-- **`orgkeep-token-quarkus`**: the same for Quarkus 3, as a plain library with CDI beans (not a Quarkus extension).
+- **`orgkeep-token-quarkus`**: the same for Quarkus 3.x and 4.x (4.x needs Java 21), as a plain library with CDI beans (not a Quarkus extension).
 
 The library never parses a raw token: you give it the claims of a JWT that your framework has verified (signature,
 issuer, expiry, audience), or an introspection answer. It cannot read unverified claims by mistake.
@@ -25,11 +25,12 @@ source of truth.
 
 | orgkeep-token | Orgkeep | Java | Spring Boot | Quarkus |
 |---|---|---|---|---|
-| 0.1.x | 0.4.0 and later, until a breaking change of the token format contract | 17+ | 4.x | 3.x |
+| 0.1.x | 0.4.0 and later, until a breaking change of the token format contract | 17+ (21+ with Quarkus 4) | 4.x | 3.x, 4.x |
 
 The row is a statement about the token format, not a promise for every combination of versions. The builds run the
 tests of each module on Java 17, 21 and 25 (see [build.yml](.github/workflows/build.yml)); the Spring Boot module is
-built against 4.1 and the Quarkus module against 3.40, which the application brings itself (`provided` scope).
+built against 4.1 and the Quarkus module against 3.40, which the application brings itself (`provided` scope). The Quarkus module tests
+are also run against Quarkus 4 on Java 21.
 
 A new Orgkeep release that keeps the contract adds nothing here; a contract change gets a library release that reads
 it, and a new row. Pools written by Orgkeep before 0.4 (`limit` as a number, no `quota`) are not read: they are
@@ -168,7 +169,7 @@ holds them (epoch seconds, strings), as with Quarkus.
 
 ## Quarkus (`orgkeep-token-quarkus`)
 
-Quarkus 3 with `quarkus-oidc`. A plain library (Jandex index, CDI beans), not an extension: the OIDC configuration
+Quarkus 3.x and 4.x (4.x needs Java 21) with `quarkus-oidc`. A plain library (Jandex index, CDI beans), not an extension: the OIDC configuration
 stays in your `application.properties`.
 
 ```properties
