@@ -1,16 +1,27 @@
+# The actions of the workflows are pinned to a commit (a tag can be moved): Dependabot opens a pull request when a
+# new version is out, with the new commit and its tag in the comment.
+# Same monthly rhythm for the maven dependencies: the minor and patch updates come in one pull request, a major update
+# has its own.
 version: 2
 updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        update-types: [minor, patch]
+
   - package-ecosystem: maven
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
+    groups:
+      maven:
+        update-types: [minor, patch]
     ignore:
       # Quarkus 4 needs Java 21: the library stays built against Quarkus 3 (Java 17), and CI tests the Quarkus module
       # against Quarkus 4 (see build.yml)
       - dependency-name: "io.quarkus.platform:*"
         update-types: ["version-update:semver-major"]
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
